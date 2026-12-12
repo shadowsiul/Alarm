@@ -86,4 +86,12 @@
     <string name="holiday_veterans">Día de los Veteranos</string>
     <string name="holiday_thanksgiving">Día de Acción de Gracias</string>
     <string name="holiday_christmas">Navidad</string>
+
+    <string name="storage_widget_title">Almacenamiento</string>
+    <string name="storage_widget_description">Muestra cuánto espacio queda en este teléfono.</string>
+    <string name="storage_widget_loading">Comprobando…</string>
+    <string name="storage_widget_unavailable">No disponible</string>
+    <string name="storage_widget_free">%1$s libres</string>
+    <string name="storage_widget_detail">de %1$s · %2$d%% usado</string>
+    <string name="storage_widget_description_full">%1$s libres de %2$s, %3$d%% usado</string>
 </resources>

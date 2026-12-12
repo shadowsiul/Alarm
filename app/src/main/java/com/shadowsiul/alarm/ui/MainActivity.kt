@@ -21,6 +21,7 @@ import androidx.navigation.navArgument
 import com.shadowsiul.alarm.AlarmApp
 import com.shadowsiul.alarm.data.AlarmPreferences
 import com.shadowsiul.alarm.ui.theme.AlarmTheme
+import com.shadowsiul.alarm.widget.StorageWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         refreshUpcomingNotification()
+        StorageWidgetProvider.updateAll(this)
     }
 
     private fun refreshUpcomingNotification() {

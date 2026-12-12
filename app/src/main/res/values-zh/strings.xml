@@ -86,4 +86,12 @@
     <string name="holiday_veterans">退伍军人节</string>
     <string name="holiday_thanksgiving">感恩节</string>
     <string name="holiday_christmas">圣诞节</string>
+
+    <string name="storage_widget_title">存储空间</string>
+    <string name="storage_widget_description">显示这台手机还剩多少存储空间。</string>
+    <string name="storage_widget_loading">正在检查…</string>
+    <string name="storage_widget_unavailable">无法读取</string>
+    <string name="storage_widget_free">剩余 %1$s</string>
+    <string name="storage_widget_detail">共 %1$s · 已用 %2$d%%</string>
+    <string name="storage_widget_description_full">剩余 %1$s，共 %2$s，已用 %3$d%%</string>
 </resources>
