@@ -38,11 +38,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
 
+      - name: Name APK after the app
+        run: |
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk "out/${{ github.event.repository.name }}-v${VERSION}.apk"
+          ls out
+
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
           name: ${{ github.event.repository.name }}-release
-          path: app/build/outputs/apk/release/*.apk
+          path: out/*.apk
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
