@@ -43,13 +43,15 @@ jobs:
           VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk "out/${{ github.event.repository.name }}-v${VERSION}.apk"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           ls out
 
       - name: Upload APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: ${{ github.event.repository.name }}-release
-          path: out/*.apk
+          # Single file, not zipped: downloads straight as the .apk
+          path: out/${{ github.event.repository.name }}-v${{ env.APP_VERSION }}.apk
+          archive: false
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
