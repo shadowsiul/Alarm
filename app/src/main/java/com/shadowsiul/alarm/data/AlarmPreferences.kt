@@ -14,21 +14,21 @@ object AlarmPreferences {
     }
 
     fun setShowUpcomingNotification(context: Context, show: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SHOW_UPCOMING, show).commit()
+        prefs(context).edit().putBoolean(KEY_SHOW_UPCOMING, show).apply()
     }
 
     fun setDismissedUpcoming(context: Context, alarmId: Long) {
         prefs(context).edit()
             .putLong(KEY_HIDDEN_ID, alarmId)
             .putLong(KEY_HIDDEN_DAY, LocalDate.now().toEpochDay())
-            .commit()
+            .apply()
     }
 
     fun clearDismissedUpcoming(context: Context) {
         prefs(context).edit()
             .remove(KEY_HIDDEN_ID)
             .remove(KEY_HIDDEN_DAY)
-            .commit()
+            .apply()
     }
 
     fun shouldHideUpcoming(context: Context, alarmId: Long): Boolean {

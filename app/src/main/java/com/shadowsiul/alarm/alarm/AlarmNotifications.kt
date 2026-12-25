@@ -12,7 +12,9 @@ import androidx.core.app.NotificationManagerCompat
 import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.data.AlarmEntity
 import com.shadowsiul.alarm.data.AlarmPreferences
+import com.shadowsiul.alarm.data.validSnoozeMinutes
 import com.shadowsiul.alarm.ui.MainActivity
+import java.time.ZonedDateTime
 import java.util.Date
 
 object AlarmNotifications {
@@ -83,7 +85,7 @@ object AlarmNotifications {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val snoozeMinutesSafe = if (snoozeMinutes in listOf(5, 10, 15)) snoozeMinutes else 10
+        val snoozeMinutesSafe = validSnoozeMinutes(snoozeMinutes)
         val snooze = PendingIntent.getService(
             context,
             2000 + alarmId.toInt(),
@@ -114,13 +116,14 @@ object AlarmNotifications {
             .build()
     }
 
-    fun refreshUpcoming(context: Context, alarms: List<AlarmEntity>) {
+    /** Shows, updates or removes the notice about [next], the alarm that will ring soonest. */
+    fun refreshUpcoming(context: Context, next: Pair<AlarmEntity, ZonedDateTime>?) {
         ensureChannel(context)
         if (ringing || !AlarmPreferences.showUpcomingNotification(context)) {
             cancelUpcoming(context)
             return
         }
-        val next = AlarmTimes.nextAmong(alarms) ?: run {
+        if (next == null) {
             cancelUpcoming(context)
             return
         }
@@ -183,9 +186,6 @@ object AlarmNotifications {
     }
 
     fun cancelUpcoming(context: Context) {
-        val appContext = context.applicationContext
-        NotificationManagerCompat.from(appContext).cancel(UPCOMING_NOTIFICATION_ID)
-        appContext.getSystemService(NotificationManager::class.java)
-            .cancel(UPCOMING_NOTIFICATION_ID)
+        NotificationManagerCompat.from(context.applicationContext).cancel(UPCOMING_NOTIFICATION_ID)
     }
 }

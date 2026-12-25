@@ -5,9 +5,6 @@ import android.content.Context
 import android.content.Intent
 import com.shadowsiul.alarm.data.AlarmPreferences
 import com.shadowsiul.alarm.data.AlarmRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 class UpcomingAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -17,17 +14,12 @@ class UpcomingAlarmReceiver : BroadcastReceiver() {
         }
         AlarmNotifications.cancelUpcoming(context)
 
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                if (id < 0) return@launch
-                val repo = AlarmRepository(context)
-                when (intent.action) {
-                    ACTION_DISMISS -> repo.skipNext(id)
-                    ACTION_TURN_OFF -> repo.setEnabled(id, false)
-                }
-            } finally {
-                pendingResult.finish()
+        if (id < 0) return
+        runAsync {
+            val repo = AlarmRepository(context)
+            when (intent.action) {
+                ACTION_DISMISS -> repo.skipNext(id)
+                ACTION_TURN_OFF -> repo.setEnabled(id, false)
             }
         }
     }

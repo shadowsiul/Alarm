@@ -27,10 +27,12 @@ data class AlarmEntity(
     /** How many times this occurrence has already been snoozed. */
     val snoozeCount: Int = 0,
 ) {
-    fun repeatsOn(calendarDay: Int): Boolean {
-        val bit = 1 shl (calendarDay - 1)
-        return repeatDays and bit != 0
-    }
+    fun repeatsOn(calendarDay: Int): Boolean = repeatDays and dayBit(calendarDay) != 0
 }
 
 fun dayBit(calendarDay: Int): Int = 1 shl (calendarDay - 1)
+
+val AlarmEntity.timeText: String get() = "%02d:%02d".format(hour, minute)
+
+/** Snooze is offered as 5, 10 or 15 minutes. Anything else becomes 10. */
+fun validSnoozeMinutes(minutes: Int): Int = if (minutes == 5 || minutes == 15) minutes else 10

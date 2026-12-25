@@ -29,6 +29,10 @@ class AlarmScheduler(private val context: Context) {
         alarmManager.cancel(pendingAlarmIntent(alarmId))
     }
 
+    /**
+     * Re-checks every alarm once a day. Alarms are already set around holidays, so this is only a
+     * safety net: it waits until the phone is awake anyway instead of waking it at midnight.
+     */
     fun scheduleHolidayRefresh() {
         val now = ZonedDateTime.now()
         val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone).plusMinutes(1)
@@ -39,11 +43,7 @@ class AlarmScheduler(private val context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            nextMidnight.toInstant().toEpochMilli(),
-            pending,
-        )
+        alarmManager.set(AlarmManager.RTC, nextMidnight.toInstant().toEpochMilli(), pending)
     }
 
     fun scheduleUpcomingReveal(triggerAt: Long?) {

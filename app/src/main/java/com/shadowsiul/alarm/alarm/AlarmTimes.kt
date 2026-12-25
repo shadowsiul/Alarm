@@ -5,7 +5,6 @@ import com.shadowsiul.alarm.holiday.UsFederalHolidays
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZonedDateTime
-import java.util.Calendar
 
 object AlarmTimes {
 
@@ -51,15 +50,6 @@ object AlarmTimes {
     }
 }
 
-private fun AlarmEntity.repeatsOnJavaDay(dayOfWeek: DayOfWeek): Boolean {
-    val calendarDay = when (dayOfWeek) {
-        DayOfWeek.SUNDAY -> Calendar.SUNDAY
-        DayOfWeek.MONDAY -> Calendar.MONDAY
-        DayOfWeek.TUESDAY -> Calendar.TUESDAY
-        DayOfWeek.WEDNESDAY -> Calendar.WEDNESDAY
-        DayOfWeek.THURSDAY -> Calendar.THURSDAY
-        DayOfWeek.FRIDAY -> Calendar.FRIDAY
-        DayOfWeek.SATURDAY -> Calendar.SATURDAY
-    }
-    return repeatsOn(calendarDay)
-}
+/** java.time counts Monday = 1 to Sunday = 7. Calendar counts Sunday = 1 to Saturday = 7. */
+private fun AlarmEntity.repeatsOnJavaDay(dayOfWeek: DayOfWeek): Boolean =
+    repeatsOn(dayOfWeek.value % 7 + 1)

@@ -12,7 +12,10 @@ import android.os.IBinder
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.data.AlarmRepository
+import com.shadowsiul.alarm.data.timeText
+import com.shadowsiul.alarm.data.validSnoozeMinutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,17 +42,22 @@ class AlarmRingtoneService : Service() {
                 AlarmNotifications.cancelUpcoming(this)
                 sendBroadcast(Intent(ACTION_STOP_RINGING_UI).setPackage(packageName))
                 if (alarmId >= 0) {
+                    // Stop only once this is saved: stopping cancels the scope, which could
+                    // leave a one-time alarm switched on to ring again tomorrow.
                     scope.launch(Dispatchers.IO) {
-                        AlarmRepository(this@AlarmRingtoneService).disableOneShot(alarmId)
+                        try {
+                            AlarmRepository(this@AlarmRingtoneService).disableOneShot(alarmId)
+                        } finally {
+                            stopSelf(startId)
+                        }
                     }
+                } else {
+                    stopSelf(startId)
                 }
-                stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_SNOOZE -> {
-                val minutes = intent.getIntExtra(EXTRA_SNOOZE_MINUTES, 10).let {
-                    if (it in listOf(5, 10, 15)) it else 10
-                }
+                val minutes = validSnoozeMinutes(intent.getIntExtra(EXTRA_SNOOZE_MINUTES, 10))
                 val confirmed = intent.getBooleanExtra(EXTRA_SNOOZE_CONFIRMED, false)
                 scope.launch(Dispatchers.IO) {
                     val needsMath = !confirmed && alarmId >= 0 &&
@@ -93,16 +101,16 @@ class AlarmRingtoneService : Service() {
             AlarmNotifications.ringingNotification(
                 this,
                 alarmId,
-                getString(com.shadowsiul.alarm.R.string.alarm_fallback),
-                getString(com.shadowsiul.alarm.R.string.channel_alarm_desc),
+                getString(R.string.alarm_fallback),
+                getString(R.string.channel_alarm_desc),
             ),
         )
 
         scope.launch(Dispatchers.IO) {
             val alarm = AlarmRepository(this@AlarmRingtoneService).getAlarm(alarmId)
-            val fallback = getString(com.shadowsiul.alarm.R.string.alarm_fallback)
+            val fallback = getString(R.string.alarm_fallback)
             val label = alarm?.label?.ifBlank { fallback } ?: fallback
-            val timeText = alarm?.let { "%02d:%02d".format(it.hour, it.minute) } ?: ""
+            val timeText = alarm?.timeText ?: ""
             startForeground(
                 AlarmNotifications.RINGING_NOTIFICATION_ID,
                 AlarmNotifications.ringingNotification(

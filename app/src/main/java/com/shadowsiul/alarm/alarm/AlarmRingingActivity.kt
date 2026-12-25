@@ -39,6 +39,8 @@ import androidx.core.content.ContextCompat
 import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.data.AlarmEntity
 import com.shadowsiul.alarm.data.AlarmRepository
+import com.shadowsiul.alarm.data.timeText
+import com.shadowsiul.alarm.data.validSnoozeMinutes
 import com.shadowsiul.alarm.ui.theme.AlarmTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -76,10 +78,7 @@ class AlarmRingingActivity : ComponentActivity() {
                         AlarmRepository(this@AlarmRingingActivity).getAlarm(alarmId)
                     }
                 }
-                val snoozeMinutes = when (alarm?.snoozeMinutes) {
-                    5, 15 -> alarm?.snoozeMinutes ?: 10
-                    else -> 10
-                }
+                val snoozeMinutes = validSnoozeMinutes(alarm?.snoozeMinutes ?: 10)
                 val needsMath = promptMath || (alarm?.snoozeCount ?: 0) >= 1
                 fun snoozeNow() {
                     startService(
@@ -118,7 +117,7 @@ class AlarmRingingActivity : ComponentActivity() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = alarm?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "--:--",
+                            text = alarm?.timeText ?: "--:--",
                             fontSize = 72.sp,
                             fontWeight = FontWeight.Light,
                         )

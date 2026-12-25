@@ -4,6 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
 import java.time.temporal.TemporalAdjusters
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Nationwide US federal holidays observed by OPM for federal employees.
@@ -30,7 +31,12 @@ object UsFederalHolidays {
         return cursor
     }
 
-    fun holidaysForYear(year: Int): List<Holiday> {
+    /** Each year is worked out once, since scheduling looks up many dates. */
+    fun holidaysForYear(year: Int): List<Holiday> = byYear.getOrPut(year) { computeYear(year) }
+
+    private val byYear = ConcurrentHashMap<Int, List<Holiday>>()
+
+    private fun computeYear(year: Int): List<Holiday> {
         val observed = mutableListOf<Holiday>()
 
         fun addFixed(month: Month, day: Int, id: HolidayId) {

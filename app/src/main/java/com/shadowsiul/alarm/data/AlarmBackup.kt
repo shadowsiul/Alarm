@@ -63,25 +63,29 @@ object AlarmBackup {
                         vibrate = item.optBoolean("vibrate", true),
                         ringOnHolidays = item.optBoolean("ringOnHolidays"),
                         autoDismissMinutes = item.optInt("autoDismissMinutes"),
-                        snoozeMinutes = item.optInt("snoozeMinutes", 10).let { minutes ->
-                            if (minutes in listOf(5, 10, 15)) minutes else 10
-                        },
+                        snoozeMinutes = validSnoozeMinutes(item.optInt("snoozeMinutes", 10)),
                     ),
                 )
             }
         }
     }
 
+    /** Writes both copies, skipping any that already match so starting the app doesn't rewrite them. */
     fun persist(context: Context, alarms: List<AlarmEntity>) {
         val json = encode(alarms)
-        runCatching { internalFile(context, FILE_NAME).writeText(json) }
-        runCatching { writeDownloads(context, json) }
-        runCatching { BackupManager(context).dataChanged() }
+        val internal = internalFile(context, FILE_NAME)
+        if (runCatching { internal.readText() }.getOrNull() != json) {
+            runCatching { internal.writeText(json) }
+            runCatching { BackupManager(context).dataChanged() }
+        }
+        if (runCatching { readDownload(context, FILE_NAME) }.getOrNull() != json) {
+            runCatching { writeDownloads(context, json) }
+        }
     }
 
     fun read(context: Context): List<AlarmEntity>? {
         val sources = listOfNotNull(
-            runCatching { readDownloads(context) }.getOrNull(),
+            runCatching { readDownload(context, FILE_NAME) ?: readDownload(context, LEGACY_FILE_NAME) }.getOrNull(),
             runCatching { internalFile(context, FILE_NAME).takeIf { it.exists() }?.readText() }.getOrNull(),
             runCatching { internalFile(context, LEGACY_FILE_NAME).takeIf { it.exists() }?.readText() }.getOrNull(),
         )
@@ -95,7 +99,7 @@ object AlarmBackup {
     private fun writeDownloads(context: Context, json: String) {
         if (Build.VERSION.SDK_INT >= 29) {
             val resolver = context.contentResolver
-            val existing = findDownloadUri(context)
+            val existing = findDownloadUri(context, FILE_NAME)
             val uri = existing ?: resolver.insert(
                 MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL),
                 ContentValues().apply {
@@ -113,22 +117,17 @@ object AlarmBackup {
         }
     }
 
-    private fun readDownloads(context: Context): String? {
+    private fun readDownload(context: Context, name: String): String? {
         if (Build.VERSION.SDK_INT >= 29) {
-            val uri = findDownloadUri(context, FILE_NAME)
-                ?: findDownloadUri(context, LEGACY_FILE_NAME)
-                ?: return null
+            val uri = findDownloadUri(context, name) ?: return null
             return context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
         }
         @Suppress("DEPRECATION")
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        return listOf(FILE_NAME, LEGACY_FILE_NAME)
-            .map { File(downloads, it) }
-            .firstOrNull { it.exists() }
-            ?.readText()
+        return File(downloads, name).takeIf { it.exists() }?.readText()
     }
 
-    private fun findDownloadUri(context: Context, name: String = FILE_NAME): android.net.Uri? {
+    private fun findDownloadUri(context: Context, name: String): android.net.Uri? {
         if (Build.VERSION.SDK_INT < 29) return null
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL)
         context.contentResolver.query(

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.data.AlarmEntity
 import com.shadowsiul.alarm.data.dayBit
+import com.shadowsiul.alarm.data.validSnoozeMinutes
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.Calendar
@@ -66,7 +67,7 @@ fun EditAlarmScreen(
     var soundUri by remember { mutableStateOf<String?>(null) }
     var soundName by remember { mutableStateOf("") }
     val defaultSoundName = stringResource(R.string.sound_default)
-    val now = LocalTime.now()
+    val now = remember { LocalTime.now() }
     val timeState = rememberTimePickerState(initialHour = now.hour, initialMinute = now.minute, is24Hour = false)
     var existing by remember { mutableStateOf<AlarmEntity?>(null) }
 
@@ -86,10 +87,7 @@ fun EditAlarmScreen(
                     10, 15 -> alarm.autoDismissMinutes
                     else -> 0
                 }
-                snoozeMinutes = when (alarm.snoozeMinutes) {
-                    5, 15 -> alarm.snoozeMinutes
-                    else -> 10
-                }
+                snoozeMinutes = validSnoozeMinutes(alarm.snoozeMinutes)
                 soundUri = alarm.soundUri
                 soundName = alarm.soundName
                 timeState.hour = alarm.hour

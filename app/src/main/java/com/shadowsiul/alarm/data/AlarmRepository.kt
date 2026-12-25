@@ -5,7 +5,11 @@ import com.shadowsiul.alarm.alarm.AlarmNotifications
 import com.shadowsiul.alarm.alarm.AlarmScheduler
 import com.shadowsiul.alarm.alarm.AlarmTimes
 import com.shadowsiul.alarm.holiday.UsFederalHolidays
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 class AlarmRepository(context: Context) {
@@ -56,13 +60,12 @@ class AlarmRepository(context: Context) {
         afterChange()
     }
 
-    suspend fun rescheduleAll() {
+    suspend fun rescheduleAll() = withContext(Dispatchers.IO) {
         scheduler.scheduleHolidayRefresh()
         dao.getAll().forEach { alarm ->
             if (alarm.enabled) scheduler.schedule(alarm) else scheduler.cancel(alarm.id)
         }
-        AlarmBackup.persist(appContext, dao.getAll())
-        refreshUpcomingNotification()
+        refreshUpcoming(saveBackup())
     }
 
     suspend fun disableOneShot(id: Long) {
@@ -131,25 +134,36 @@ class AlarmRepository(context: Context) {
         return cleared
     }
 
-    suspend fun restoreFromBackupIfEmpty() {
-        if (dao.getAll().isNotEmpty()) return
-        val restored = AlarmBackup.read(appContext) ?: return
+    suspend fun restoreFromBackupIfEmpty() = withContext(Dispatchers.IO) {
+        if (dao.getAll().isNotEmpty()) return@withContext
+        val restored = AlarmBackup.read(appContext) ?: return@withContext
         restored.forEach { alarm ->
             dao.upsert(alarm.copy(id = 0, skipAfterMillis = 0, snoozeUntilMillis = 0))
         }
-        AlarmBackup.persist(appContext, dao.getAll())
+        saveBackup()
     }
 
-    suspend fun refreshUpcomingNotification() {
-        val alarms = dao.getAll()
-        AlarmNotifications.refreshUpcoming(appContext, alarms)
-        scheduler.scheduleUpcomingReveal(
-            AlarmTimes.nextAmong(alarms)?.second?.toInstant()?.toEpochMilli(),
-        )
+    suspend fun refreshUpcomingNotification() = withContext(Dispatchers.IO) {
+        refreshUpcoming(dao.getAll())
     }
 
-    private suspend fun afterChange() {
-        AlarmBackup.persist(appContext, dao.getAll())
-        refreshUpcomingNotification()
+    private fun refreshUpcoming(alarms: List<AlarmEntity>) {
+        val next = AlarmTimes.nextAmong(alarms)
+        AlarmNotifications.refreshUpcoming(appContext, next)
+        scheduler.scheduleUpcomingReveal(next?.second?.toInstant()?.toEpochMilli())
+    }
+
+    /** The screens call this from the main thread, and the backup writes files, so move off it. */
+    private suspend fun afterChange() = withContext(Dispatchers.IO) {
+        refreshUpcoming(saveBackup())
+    }
+
+    /** One at a time, so an older list can't overwrite a newer one. Returns what was saved. */
+    private suspend fun saveBackup(): List<AlarmEntity> = backupLock.withLock {
+        dao.getAll().also { AlarmBackup.persist(appContext, it) }
+    }
+
+    private companion object {
+        val backupLock = Mutex()
     }
 }

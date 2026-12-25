@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.data.AlarmEntity
+import com.shadowsiul.alarm.data.timeText
 import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +147,7 @@ private fun AlarmRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "%02d:%02d".format(alarm.hour, alarm.minute),
+                    text = alarm.timeText,
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Light,
                 )
