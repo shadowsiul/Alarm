@@ -7,6 +7,11 @@ Vibe-coded with Grok and Claude.
 
 Android 8 and newer.
 
+## Tested on
+
+- OnePlus 8T
+- Samsung Galaxy S20+
+
 ## Features
 
 - Create Alarms that can ring on Federal Holidays.
