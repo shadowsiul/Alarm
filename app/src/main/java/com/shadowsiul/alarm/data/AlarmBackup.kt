@@ -127,15 +127,20 @@ object AlarmBackup {
         return File(downloads, name).takeIf { it.exists() }?.readText()
     }
 
+    /**
+     * Finds this app's newest copy of [name] in Downloads. After a reinstall Android saves it as
+     * "alarms-bk (1).json", so numbered names count too. Matching only the exact name missed that
+     * file and added another copy on every start.
+     */
     private fun findDownloadUri(context: Context, name: String): android.net.Uri? {
         if (Build.VERSION.SDK_INT < 29) return null
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL)
         context.contentResolver.query(
             collection,
             arrayOf(MediaStore.MediaColumns._ID),
-            "${MediaStore.MediaColumns.DISPLAY_NAME}=?",
-            arrayOf(name),
-            null,
+            "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+            arrayOf(name.removeSuffix(".json") + "%.json"),
+            "${MediaStore.MediaColumns.DATE_MODIFIED} DESC",
         )?.use { cursor ->
             if (cursor.moveToFirst()) {
                 val id = cursor.getLong(0)
