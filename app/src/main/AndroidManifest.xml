@@ -23,6 +23,9 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- For updating itself from GitHub. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".AlarmApp"
@@ -58,6 +61,10 @@
             android:theme="@style/Theme.Alarm" />
 
         <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.AlarmReceiver"
             android:exported="false" />
 
@@ -80,6 +87,8 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
+                <!-- Sets the alarms again after an update, without opening the app. -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

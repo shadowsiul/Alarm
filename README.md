@@ -28,3 +28,10 @@ Android 8 and newer.
 ## Backup
 
 App creates "alarms-bk.json" in Downloads.
+
+## Updates
+
+The app looks for a new version once a day. You can also check in Options.
+
+To publish one, change `versionName` in `app/build.gradle.kts` and push to `main`. GitHub builds it and
+posts the release. The commit message becomes the release notes.

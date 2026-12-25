@@ -13,8 +13,11 @@ android {
         applicationId = "com.shadowsiul.alarm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.2"
+        // The only number to change for a new version. Pushing it to GitHub publishes the update.
+        versionName = "2.3"
+        // 2.3 becomes 20300 and 2.3.1 becomes 20301, so it always goes up with the version.
+        versionCode = versionName!!.split(".").map { it.toInt() }
+            .let { it[0] * 10000 + it[1] * 100 + (it.getOrNull(2) ?: 0) }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -18,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,11 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shadowsiul.alarm.R
 import com.shadowsiul.alarm.holiday.UsFederalHolidays
+import com.shadowsiul.alarm.update.UpdatePrefs
+import com.shadowsiul.alarm.update.Updater
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -45,6 +49,7 @@ fun OptionsScreen(
     showUpcomingNotification: Boolean,
     onShowUpcomingNotificationChange: (Boolean) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
+    onCheckForUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val year = LocalDate.now().year
@@ -53,6 +58,10 @@ fun OptionsScreen(
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     val selectedLanguage = AppLanguage.current()
     var upcomingEnabled by remember { mutableStateOf(showUpcomingNotification) }
+    val context = LocalContext.current
+    val version = remember { Updater.installedName(context) }
+    val updatePrefs = remember { UpdatePrefs(context) }
+    var autoCheck by remember { mutableStateOf(updatePrefs.autoCheck) }
 
     Scaffold(
         modifier = modifier,
@@ -145,6 +154,46 @@ fun OptionsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
+            }
+            item {
+                Text(
+                    stringResource(R.string.updates),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text(
+                    stringResource(R.string.version, version),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(stringResource(R.string.update_auto))
+                        Text(
+                            stringResource(R.string.update_auto_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = autoCheck,
+                        onCheckedChange = {
+                            autoCheck = it
+                            updatePrefs.autoCheck = it
+                        },
+                    )
+                }
+                OutlinedButton(
+                    onClick = onCheckForUpdates,
+                    modifier = Modifier.padding(top = 8.dp),
+                ) {
+                    Text(stringResource(R.string.update_check))
+                }
             }
             item {
                 Text(

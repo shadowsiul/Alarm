@@ -21,10 +21,13 @@ import androidx.navigation.navArgument
 import com.shadowsiul.alarm.AlarmApp
 import com.shadowsiul.alarm.data.AlarmPreferences
 import com.shadowsiul.alarm.ui.theme.AlarmTheme
+import com.shadowsiul.alarm.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+
+    private val updater by lazy { Updater(this) }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -56,6 +59,7 @@ class MainActivity : AppCompatActivity() {
                             showUpcomingNotification = AlarmPreferences.showUpcomingNotification(this@MainActivity),
                             onShowUpcomingNotificationChange = vm::setShowUpcomingNotification,
                             onLanguageSelected = vm::setLanguage,
+                            onCheckForUpdates = { updater.checkNow() },
                         )
                     }
                     composable(
@@ -76,6 +80,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        updater.checkQuietly()
         refreshUpcomingNotification()
     }
 

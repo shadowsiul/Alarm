@@ -87,4 +87,23 @@
     <string name="holiday_thanksgiving">感恩节</string>
     <string name="holiday_christmas">圣诞节</string>
 
+    <string name="updates">更新</string>
+    <string name="version">版本 %1$s</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_auto">自动检查</string>
+    <string name="update_auto_hint">每天在 GitHub 上检查一次，有新版本时提醒你</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_available">新版本 %1$s 可用</string>
+    <string name="update_no_notes">你的闹钟和设置会保留。</string>
+    <string name="update">更新</string>
+    <string name="later">以后再说</string>
+    <string name="update_none">已是最新版本</string>
+    <string name="update_not_published">没有找到已发布的版本</string>
+    <string name="update_check_failed">无法检查更新，请检查网络连接。</string>
+    <string name="update_downloading">正在下载更新</string>
+    <string name="update_download_failed">无法下载更新，请重试。</string>
+    <string name="update_install_failed">Android 无法安装此更新</string>
+    <string name="update_wrong_key">此更新无法覆盖安装当前版本，签名密钥可能不同。</string>
+    <string name="update_no_space">存储空间不足，无法更新</string>
+    <string name="cancel">取消</string>
 </resources>
