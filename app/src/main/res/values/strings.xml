@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Alarm</string>
+    <string name="app_name">Fed Alarm</string>
     <string name="channel_alarm_name">Alarms</string>
     <string name="channel_alarm_desc">Fires when an alarm is ringing</string>
     <string name="channel_upcoming_name">Upcoming alarm</string>

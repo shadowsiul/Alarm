@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">闹钟</string>
+    <string name="app_name">Fed Alarm</string>
     <string name="channel_alarm_name">闹钟</string>
     <string name="channel_alarm_desc">闹钟响铃时显示</string>
     <string name="channel_upcoming_name">下一个闹钟</string>

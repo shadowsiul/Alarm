@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Alarma</string>
+    <string name="app_name">Fed Alarm</string>
     <string name="channel_alarm_name">Alarmas</string>
     <string name="channel_alarm_desc">Se muestra cuando suena una alarma</string>
     <string name="channel_upcoming_name">Próxima alarma</string>

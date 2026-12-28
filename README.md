@@ -1,4 +1,4 @@
-# Alarm
+# Fed Alarm
 
 An Alarm clock that silence alarms on US Federal holidays.
 Vibe-coded with Grok and Claude.
