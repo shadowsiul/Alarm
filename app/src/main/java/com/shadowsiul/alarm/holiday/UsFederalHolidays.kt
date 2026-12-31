@@ -34,6 +34,13 @@ object UsFederalHolidays {
     /** Each year is worked out once, since scheduling looks up many dates. */
     fun holidaysForYear(year: Int): List<Holiday> = byYear.getOrPut(year) { computeYear(year) }
 
+    /**
+     * The days off that land in [year]. When January 1 is a Saturday, that New Year's Day is
+     * observed on December 31, so it belongs to the year before.
+     */
+    fun holidaysObservedIn(year: Int): List<Holiday> =
+        (holidaysForYear(year) + holidaysForYear(year + 1)).filter { it.date.year == year }
+
     private val byYear = ConcurrentHashMap<Int, List<Holiday>>()
 
     private fun computeYear(year: Int): List<Holiday> {

@@ -54,7 +54,7 @@ fun OptionsScreen(
 ) {
     val year = LocalDate.now().year
     val today = LocalDate.now()
-    val holidays = remember(year) { UsFederalHolidays.holidaysForYear(year) }
+    val holidays = remember(year) { UsFederalHolidays.holidaysObservedIn(year) }
     val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     val selectedLanguage = AppLanguage.current()
     var upcomingEnabled by remember { mutableStateOf(showUpcomingNotification) }
@@ -209,7 +209,7 @@ fun OptionsScreen(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            items(holidays, key = { it.id.name }) { holiday ->
+            items(holidays, key = { it.date.toString() }) { holiday ->
                 val isToday = holiday.date == today
                 Card(
                     modifier = Modifier.fillMaxWidth(),

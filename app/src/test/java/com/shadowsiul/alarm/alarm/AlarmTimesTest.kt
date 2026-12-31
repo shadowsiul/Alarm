@@ -75,4 +75,15 @@ class AlarmTimesTest {
         val everyDay = (Calendar.SUNDAY..Calendar.SATURDAY).fold(0) { acc, day -> acc or dayBit(day) }
         return AlarmEntity(id = id, hour = hour, minute = 0, repeatDays = everyDay)
     }
+
+    @Test
+    fun fridayAlarmFindsNextDayAfterTwoHolidayFridays() {
+        // December 24 and December 31, 2027 are both observed holidays
+        val alarm = AlarmEntity(hour = 6, minute = 30, repeatDays = 32)
+        val from = ZonedDateTime.of(2027, 12, 17, 6, 30, 0, 0, zone)
+        assertEquals(
+            ZonedDateTime.of(2028, 1, 7, 6, 30, 0, 0, zone),
+            AlarmTimes.nextTrigger(alarm, from),
+        )
+    }
 }

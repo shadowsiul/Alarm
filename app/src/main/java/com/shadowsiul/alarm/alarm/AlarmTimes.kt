@@ -8,6 +8,9 @@ import java.time.ZonedDateTime
 
 object AlarmTimes {
 
+    /** Four weeks, so a once-a-week alarm still finds its next day after two holidays in a row. */
+    private const val DAYS_AHEAD = 29
+
     fun nextTrigger(alarm: AlarmEntity, from: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
         if (!alarm.enabled) return null
         var start = from
@@ -21,7 +24,7 @@ object AlarmTimes {
         if (!candidate.isAfter(start)) {
             candidate = candidate.plusDays(1)
         }
-        repeat(16) {
+        repeat(DAYS_AHEAD) {
             val date = candidate.toLocalDate()
             val matchesRepeat = alarm.repeatDays == 0 || alarm.repeatsOnJavaDay(candidate.dayOfWeek)
             if (matchesRepeat && (alarm.ringOnHolidays || !UsFederalHolidays.isHoliday(date))) {

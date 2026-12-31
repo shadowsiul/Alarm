@@ -34,4 +34,17 @@ class UsFederalHolidaysTest {
         val next = UsFederalHolidays.nextNonHoliday(LocalDate.of(2026, 12, 25))
         assertEquals(LocalDate.of(2026, 12, 26), next)
     }
+
+    @Test
+    fun newYearObservedInDecemberIsListedInThatYear() {
+        // January 1, 2028 is a Saturday, so it is observed on Friday, December 31, 2027
+        val in2027 = UsFederalHolidays.holidaysObservedIn(2027)
+        assertEquals(12, in2027.size)
+        assertEquals(LocalDate.of(2027, 12, 31), in2027.last().date)
+        assertEquals(12, in2027.map { it.date }.distinct().size)
+
+        val in2028 = UsFederalHolidays.holidaysObservedIn(2028)
+        assertEquals(10, in2028.size)
+        assertTrue(in2028.all { it.date.year == 2028 })
+    }
 }
